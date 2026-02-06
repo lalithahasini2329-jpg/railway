@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrainBites - Settings</title>
+    <style>
+        /* Base Styles */
+        :root {
+            --primary: #1a4b8c;
+            --primary-light: #2c6fc1;
+            --primary-dark: #0e3266;
+            --accent: #3498db;
+            --accent-light: #5dade2;
+            --bg-color: #f0f6ff;
+            --text: #333;
+            --text-light: #666;
+            --white: #fff;
+            --border: #e0e6f0;
+            --success: #2ecc71;
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* Header Styles */
+        .header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23f0f6ff' fill-opacity='1' d='M0,224L48,213.3C96,203,192,181,288,186.7C384,192,480,224,576,229.3C672,235,768,213,864,186.7C960,160,1056,128,1152,128C1248,128,1344,160,1392,176L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .logo-icon {
+            font-size: 1.8rem;
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* Main Content */
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .page-title {
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .page-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 50px;
+            height: 3px;
+            background-color: var(--accent);
+            border-radius: 3px;
+        }
+        
+        /* Tab Interface */
+        .settings-tabs {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        
+        .tab-navigation {
+            display: flex;
+            justify-content: space-between;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            position: relative;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .tab-item {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .tab-link {
+            display: block;
+            padding: 1rem 0;
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+            font-size: 1rem;
+        }
+        
+        .tab-link::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+        
+        .tab-link.active {
+            color: var(--accent);
+        }
+        
+        .tab-link.active::after {
+            transform: scaleX(1);
+        }
+        
+        .tab-content {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        
+        .tab-panel {
+            display: none;
+            padding: 2rem;
+        }
+        
+        .tab-panel.active {
+            display: block;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .form-col {
+            flex: 1;
+        }
+        
+        /* Switch Toggle */
+        .switch-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .switch-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .switch-content h3 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+            color: var(--primary);
+        }
+        
+        .switch-content p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--accent);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        /* Radio card selection */
+        .radio-cards {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .radio-card {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            width: calc(33.333% - 0.67rem);
+            transition: all 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .radio-card:hover {
+            border-color: var(--accent-light);
+        }
+        
+        .radio-card.selected {
+            border-color: var(--accent);
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .radio-card input {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .radio-card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+            color: var(--primary);
+        }
+        
+        .radio-card-title {
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+        
+        .radio-card-text {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background-color: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transform: translateY(150%);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            .radio-card {
+                width: calc(50% - 0.5rem);
+            }
+            
+            .tab-link {
+                font-size: 0.9rem;
+                padding: 0.8rem 0;
+            }
+            
+            .tab-panel {
+                padding: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .radio-card {
+                width: 100%;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .tab-navigation {
+                overflow-x: auto;
+                white-space: nowrap;
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                padding-bottom: 5px;
+            }
+            
+            .tab-item {
+                flex: 0 0 auto;
+                padding: 0 1rem;
+            }
+            
+            .tab-link::after {
+                bottom: -6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">🚄</div>
+                <div class="logo-text">TrainBites</div>
+            </div>
+            <div class="user-menu">
+                <div class="user-icon">JD</div>
+            </div>
+        </div>
+        <div class="header-wave"></div>
+    </header>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <h1 class="page-title">Settings</h1>
+        
+        <!-- Tabs Interface -->
+        <div class="settings-tabs">
+            <ul class="tab-navigation">
+                <li class="tab-item">
+                    <a href="#profile" class="tab-link active" data-tab="profile">Profile</a>
+                </li>
+                <li class="tab-item">
+                    <a href="#travel" class="tab-link" data-tab="travel">Travel</a>
+                </li>
+                <li class="tab-item">
+                    <a href="#payment" class="tab-link" data-tab="payment">Payment</a>
+                </li>
+                <li class="tab-item">
+                    <a href="#notifications" class="tab-link" data-tab="notifications">Notifications</a>
+                </li>
+                <li class="tab-item">
+                    <a href="#preferences" class="tab-link" data-tab="preferences">Preferences</a>
+                </li>
+            </ul>
+            
+            <div class="tab-content">
+                <!-- Profile Tab -->
+                <div id="profile" class="tab-panel active">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="fullName">Full Name</label>
+                                <input type="text" id="fullName" class="form-control" value="John Doe">
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" class="form-control" value="john.doe@example.com">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" class="form-control" value="+91 9876543210">
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="dob">Date of Birth</label>
+                                <input type="date" id="dob" class="form-control" value="1990-05-15">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" class="form-control" value="123 Railway Colony, New Delhi">
+                    </div>
+                </div>
+                
+                <!-- Travel Tab -->
+                <div id="travel" class="tab-panel">
+                    <div class="form-group">
+                        <label>Preferred Train Class</label>
+                        <div class="radio-cards">
+                            <label class="radio-card selected">
+                                <input type="radio" name="trainClass" value="AC1" checked>
+                                <div class="radio-card-icon">🥇</div>
+                                <div class="radio-card-title">AC First Class</div>
+                                <div class="radio-card-text">Premium comfort</div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="trainClass" value="AC2">
+                                <div class="radio-card-icon">🥈</div>
+                                <div class="radio-card-title">AC 2 Tier</div>
+                                <div class="radio-card-text">Quality service</div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="trainClass" value="AC3">
+                                <div class="radio-card-icon">🥉</div>
+                                <div class="radio-card-title">AC 3 Tier</div>
+                                <div class="radio-card-text">Economical</div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="coach">Default Coach</label>
+                                <select id="coach" class="form-control">
+                                    <option value="A1">Coach A1</option>
+                                    <option value="A2">Coach A2</option>
+                                    <option value="B1" selected>Coach B1</option>
+                                    <option value="B2">Coach B2</option>
+                                    <option value="S1">Coach S1</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="seat">Default Seat Number</label>
+                                <input type="text" id="seat" class="form-control" value="32">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="frequentRoutes">Frequent Routes</label>
+                        <select id="frequentRoutes" class="form-control">
+                            <option value="MUM-DEL">Mumbai - Delhi</option>
+                            <option value="DEL-KOL" selected>Delhi - Kolkata</option>
+                            <option value="BLR-HYD">Bangalore - Hyderabad</option>
+                            <option value="CHN-BLR">Chennai - Bangalore</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Payment Tab -->
+                <div id="payment" class="tab-panel">
+                    <div class="form-group">
+                        <label>Payment Methods</label>
+                        <div class="radio-cards">
+                            <label class="radio-card selected">
+                                <input type="radio" name="paymentMethod" value="card" checked>
+                                <div class="radio-card-icon">💳</div>
+                                <div class="radio-card-title">Credit/Debit Card</div>
+                                <div class="radio-card-text">Secure and fast</div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="paymentMethod" value="upi">
+                                <div class="radio-card-icon">📱</div>
+                                <div class="radio-card-title">UPI</div>
+                                <div class="radio-card-text">Quick mobile payments</div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="paymentMethod" value="wallet">
+                                <div class="radio-card-icon">👛</div>
+                                <div class="radio-card-title">Digital Wallet</div>
+                                <div class="radio-card-text">Convenient</div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="cardNumber">Card Number</label>
+                                <input type="text" id="cardNumber" class="form-control" value="•••• •••• •••• 4321">
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="cardName">Name on Card</label>
+                                <input type="text" id="cardName" class="form-control" value="John Doe">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="expiry">Expiry Date</label>
+                                <input type="text" id="expiry" class="form-control" value="09/28">
+                            </div>
+                        </div>
+                        <div class="form-col">
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" id="cvv" class="form-control" value="•••">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notifications Tab -->
+                <div id="notifications" class="tab-panel">
+                    <div class="switch-item">
+                        <div class="switch-content">
+                            <h3>Order Updates</h3>
+                            <p>Get notified about your order status and delivery</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="orderUpdates" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="switch-item">
+                        <div class="switch-content">
+                            <h3>Payment Confirmations</h3>
+                            <p>Receive confirmation for payments and transactions</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="paymentConfirmation" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="switch-item">
+                        <div class="switch-content">
+                            <h3>Special Offers</h3>
+                            <p>Get updates about discounts and promotional offers</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="specialOffers">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="switch-item">
+                        <div class="switch-content">
+                            <h3>Newsletter</h3>
+                            <p>Monthly digest of train food news and updates</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="newsletter">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Preferences Tab -->
+                <div id="preferences" class="tab-panel">
+                    <div class="form-group">
+                        <label>Food Preferences</label>
+                        <div class="radio-cards">
+                            <label class="radio-card selected">
+                                <input type="radio" name="foodPref" value="veg" checked>
+                                <div class="radio-card-icon">🥗</div>
+                                <div class="radio-card-title">Vegetarian</div>
+                                <div class="radio-card-text">No meat products</div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="foodPref" value="nonveg">
+                                <div class="radio-card-icon">🍗</div>
+                                <div class="radio-card-title">Non-Vegetarian</div>
+                                <div class="radio-card-text">All food types</div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="foodPref" value="vegan">
+                                <div class="radio-card-icon">🌱</div>
+                                <div class="radio-card-title">Vegan</div>
+                                <div class="radio-card-text">Plant-based only</div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="allergies">Allergies & Dietary Restrictions</label>
+                        <input type="text" id="allergies" class="form-control" placeholder="e.g., Nuts, Dairy, Gluten">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="spiceLevel">Preferred Spice Level</label>
+                        <select id="spiceLevel" class="form-control">
+                            <option value="mild">Mild</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="spicy">Spicy</option>
+                            <option value="extraSpicy">Extra Spicy</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <button id="cancelBtn" class="btn btn-outline">Cancel</button>
+            <button id="saveBtn" class="btn btn-primary">Save Changes</button>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span class="toast-icon">✓</span>
+        <span>Settings saved successfully!</span>
+    </div>
+    
+    <script>
+        // Tab Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabLinks = document.querySelectorAll('.tab-link');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+            
+            tabLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links and panels
+                    tabLinks.forEach(l => l.classList.remove('active'));
+                    tabPanels.forEach(p => p.classList.remove('active'));
+                    
+                    // Add active class to clicked link and corresponding panel
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Radio Card Selection
+            const radioCards = document.querySelectorAll('.radio-card');
+            
+            radioCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Find all radio cards in the same group
+                    const name = this.querySelector('input').getAttribute('name');
+                    const siblingCards = document.querySelectorAll(`.radio-card input[name="${name}"]`).forEach(input => {
+                        input.closest('.radio-card').classList.remove('selected');
+                    });
+                    
+                    // Select this card
+                    this.classList.add('selected');
+                    this.querySelector('input').checked = true;
+                });
+            });
+            
+            // Save Button
+            const saveBtn = document.getElementById('saveBtn');
+            const toast = document.getElementById('toast');
+            
+            saveBtn.addEventListener('click', function() {
+                // Simulate saving (would send to server in real app)
+                setTimeout(function() {
+                    // Show success message
+                    toast.classList.add('show');
+                    
+                    // Hide after 3 seconds
+                    setTimeout(function() {
+                        toast.classList.remove('show');
+                    }, 3000);
+                }, 800);
+            });
+            
+            // Cancel Button (would reset form in real app)
+            const cancelBtn = document.getElementById('cancelBtn');
+            cancelBtn.addEventListener('click', function() {
+                // Simple alert for demo purposes
+                alert('Changes canceled');
+            });
+        });
+    </script>
+</body>
+</html>

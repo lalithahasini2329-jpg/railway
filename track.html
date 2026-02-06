@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Food Order Tracking</title>
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #0d47a1;
+            --primary-light: #bbdefb;
+            --accent-color: #2962ff;
+            --text-color: #333;
+            --light-text: #757575;
+            --white: #ffffff;
+            --gray-bg: #f5f7fa;
+            --border-color: #e0e0e0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: var(--gray-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 20px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .train-icon {
+            font-size: 28px;
+        }
+        
+        .order-details {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .order-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .info-item {
+            margin-bottom: 15px;
+        }
+        
+        .info-label {
+            font-size: 14px;
+            color: var(--light-text);
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .tracking-container {
+            margin: 30px 0;
+        }
+        
+        .track-progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            margin: 30px 0;
+        }
+        
+        .track-progress::before {
+            content: '';
+            position: absolute;
+            top: 18px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: var(--border-color);
+            z-index: 1;
+        }
+        
+        .progress-fill {
+            position: absolute;
+            top: 18px;
+            left: 0;
+            height: 4px;
+            background-color: var(--primary-color);
+            z-index: 2;
+            transition: width 0.5s ease;
+        }
+        
+        .track-step {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            width: 20%;
+        }
+        
+        .step-icon {
+            background-color: var(--white);
+            border: 2px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            position: relative;
+            font-size: 18px;
+        }
+        
+        .step-label {
+            font-size: 14px;
+            color: var(--light-text);
+            margin-top: 8px;
+        }
+        
+        .step-active .step-icon {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--white);
+        }
+        
+        .step-active .step-label {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .step-completed .step-icon {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--white);
+        }
+        
+        .food-items {
+            margin: 20px 0;
+        }
+        
+        .food-item {
+            display: flex;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+        }
+        
+        .food-item:last-child {
+            border-bottom: none;
+        }
+        
+        .food-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-right: 15px;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-dark);
+            font-size: 24px;
+        }
+        
+        .food-details {
+            flex: 1;
+        }
+        
+        .food-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .food-description {
+            font-size: 14px;
+            color: var(--light-text);
+        }
+        
+        .food-price {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .order-summary {
+            border-top: 1px solid var(--border-color);
+            margin-top: 20px;
+            padding-top: 20px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .summary-total {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--primary-dark);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            border: none;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .btn-disabled {
+            background-color: #d0d0d0;
+            color: #757575;
+            cursor: not-allowed;
+            border: 1px solid #d0d0d0;
+        }
+        
+        .driver-info {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background-color: var(--primary-light);
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .driver-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 15px;
+            background-color: var(--primary-dark);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .driver-contact {
+            margin-left: auto;
+        }
+        
+        .contact-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .contact-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .eta {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            text-align: center;
+            margin: 30px 0 15px;
+        }
+        
+        .train-location {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--light-text);
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--light-text);
+        }
+        
+        .modal-title {
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .form-input, .form-textarea {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .success-message {
+            color: #4CAF50;
+            background-color: #E8F5E9;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .error-message {
+            color: #F44336;
+            background-color: #FFEBEE;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .rating {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .rating-btn {
+            padding: 8px 16px;
+            background-color: var(--gray-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .rating-btn.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .track-progress {
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding-bottom: 10px;
+            }
+            
+            .track-step {
+                min-width: 100px;
+            }
+            
+            .food-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .food-image {
+                margin-bottom: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo-container">
+                <div class="train-icon">🚆</div>
+                <div class="logo">RailMeals</div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="order-details">
+            <h2 class="section-title">Order Tracking</h2>
+            
+            <div class="order-info">
+                <div class="info-item">
+                    <div class="info-label">Order ID</div>
+                    <div class="info-value">RM-2025-8742</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Train</div>
+                    <div class="info-value">Rajdhani Express (12301)</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Coach & Seat</div>
+                    <div class="info-value">B4 - 42</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Order Date</div>
+                    <div class="info-value">March 1, 2025 | 12:45 PM</div>
+                </div>
+            </div>
+            
+            <div class="eta">Estimated Delivery: 15-20 minutes</div>
+            <div class="train-location">Your train is currently near <span id="current-station">Ghaziabad Junction</span></div>
+            
+            <div class="tracking-container">
+                <div class="track-progress">
+                    <div class="progress-fill" id="progress-bar"></div>
+                    
+                    <div class="track-step step-completed" id="step1">
+                        <div class="step-icon">✓</div>
+                        <div class="step-label">Order Placed</div>
+                    </div>
+                    
+                    <div class="track-step step-completed" id="step2">
+                        <div class="step-icon">✓</div>
+                        <div class="step-label">Confirmed</div>
+                    </div>
+                    
+                    <div class="track-step step-active" id="step3">
+                        <div class="step-icon pulse">🍳</div>
+                        <div class="step-label">Preparing</div>
+                    </div>
+                    
+                    <div class="track-step" id="step4">
+                        <div class="step-icon">🚶</div>
+                        <div class="step-label">On the way</div>
+                    </div>
+                    
+                    <div class="track-step" id="step5">
+                        <div class="step-icon">🎉</div>
+                        <div class="step-label">Delivered</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="driver-info" id="delivery-person" style="display: none;">
+                <div class="driver-photo">👨‍🍳</div>
+                <div>
+                    <div class="info-value">Rajesh Kumar</div>
+                    <div class="info-label">Food Delivery Staff</div>
+                </div>
+                <div class="driver-contact">
+                    <button class="contact-btn" id="call-delivery">Call</button>
+                </div>
+            </div>
+            
+            <h3 class="section-title">Order Details</h3>
+            <div class="food-items">
+                <div class="food-item">
+                    <div class="food-image">🍲</div>
+                    <div class="food-details">
+                        <div class="food-name">Butter Chicken with Naan</div>
+                        <div class="food-description">Creamy tomato curry with tender chicken and butter naan</div>
+                    </div>
+                    <div class="food-price">₹180</div>
+                </div>
+                
+                <div class="food-item">
+                    <div class="food-image">🥤</div>
+                    <div class="food-details">
+                        <div class="food-name">Masala Chai</div>
+                        <div class="food-description">Hot spiced tea with milk</div>
+                    </div>
+                    <div class="food-price">₹40</div>
+                </div>
+                
+                <div class="food-item">
+                    <div class="food-image">🥗</div>
+                    <div class="food-details">
+                        <div class="food-name">Green Salad</div>
+                        <div class="food-description">Fresh mixed vegetables with lemon dressing</div>
+                    </div>
+                    <div class="food-price">₹60</div>
+                </div>
+            </div>
+            
+            <div class="order-summary">
+                <div class="summary-row">
+                    <div>Subtotal</div>
+                    <div>₹280</div>
+                </div>
+                <div class="summary-row">
+                    <div>Delivery Fee</div>
+                    <div>₹20</div>
+                </div>
+                <div class="summary-row">
+                    <div>Taxes</div>
+                    <div>₹30</div>
+                </div>
+                <div class="summary-row summary-total">
+                    <div>Total</div>
+                    <div>₹330</div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-outline" id="cancel-btn">Cancel Order</button>
+                <button class="btn btn-primary" id="support-btn">Contact Support</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cancel Modal -->
+    <div class="modal" id="cancel-modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-cancel">&times;</span>
+            <h3 class="modal-title">Cancel Order</h3>
+            <p>Are you sure you want to cancel your order?</p>
+            <div class="form-group">
+                <label class="form-label">Reason for cancellation:</label>
+                <select class="form-input" id="cancel-reason">
+                    <option value="">Select a reason</option>
+                    <option value="changed_mind">Changed my mind</option>
+                    <option value="waiting_too_long">Waiting too long</option>
+                    <option value="ordered_wrong_item">Ordered wrong item</option>
+                    <option value="other">Other reason</option>
+                </select>
+            </div>
+            <div class="form-group" id="other-reason-group" style="display: none;">
+                <label class="form-label">Please specify:</label>
+                <textarea class="form-textarea" id="other-reason"></textarea>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-outline" id="back-btn">Back</button>
+                <button class="btn btn-primary" id="confirm-cancel-btn">Confirm Cancellation</button>
+            </div>
+            <div class="success-message" id="cancel-success">
+                Your order has been cancelled successfully. A refund will be processed within 24-48 hours.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Support Modal -->
+    <div class="modal" id="support-modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-support">&times;</span>
+            <h3 class="modal-title">Contact Support</h3>
+            <div class="modal-form">
+                <div class="form-group">
+                    <label class="form-label">Issue Type:</label>
+                    <select class="form-input" id="issue-type">
+                        <option value="">Select an issue</option>
+                        <option value="delay">Order Delay</option>
+                        <option value="quality">Food Quality Issue</option>
+                        <option value="missing">Missing Items</option>
+                        <option value="payment">Payment/Refund Issue</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description:</label>
+                    <textarea class="form-textarea" id="issue-description" placeholder="Please describe your issue in detail"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Preferred Contact Method:</label>
+                    <select class="form-input" id="contact-method">
+                        <option value="phone">Phone Call</option>
+                        <option value="sms">SMS</option>
+                        <option value="email">Email</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="submit-support">Submit</button>
+            </div>
+            <div class="success-message" id="support-success">
+                Your support request has been submitted. Our support team will contact you shortly.
+            </div>
+            <div class="error-message" id="support-error">
+                Please fill out all required fields before submitting.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Call Modal -->
+    <div class="modal" id="call-modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-call">&times;</span>
+            <h3 class="modal-title">Call Delivery Staff</h3>
+            <p>Connecting to Rajesh Kumar...</p>
+            <div class="driver-photo" style="margin: 20px auto; width: 80px; height: 80px; font-size: 36px;">👨‍🍳</div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div class="info-value">Phone: +91 98765 43210</div>
+                <div class="info-label" id="call-status">Calling...</div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-outline" id="end-call">End Call</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Rating Modal -->
+    <div class="modal" id="rating-modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-rating">&times;</span>
+            <h3 class="modal-title">Rate Your Experience</h3>
+            <p>How would you rate your food and delivery experience?</p>
+            <div class="rating">
+                <button class="rating-btn" data-rating="1">1</button>
+                <button class="rating-btn" data-rating="2">2</button>
+                <button class="rating-btn" data-rating="3">3</button>
+                <button class="rating-btn" data-rating="4">4</button>
+                <button class="rating-btn" data-rating="5">5</button>
+            </div>
+            <div class="form-group" style="margin-top: 20px;">
+                <label class="form-label">Your feedback:</label>
+                <textarea class="form-textarea" id="feedback" placeholder="Tell us about your experience (optional)"></textarea>
+            </div>
+            <button class="btn btn-primary" id="submit-rating">Submit Rating</button>
+            <div class="success-message" id="rating-success">
+                Thank you for your feedback! Your rating has been submitted.
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const cancelBtn = document.getElementById('cancel-btn');
+        const supportBtn = document.getElementById('support-btn');
+        const cancelModal = document.getElementById('cancel-modal');
+        const supportModal = document.getElementById('support-modal');
+        const callModal = document.getElementById('call-modal');
+        const ratingModal = document.getElementById('rating-modal');
+        const callDeliveryBtn = document.getElementById('call-delivery');
+        const closeCancel = document.getElementById('close-cancel');
+        const closeSupport = document.getElementById('close-support');
+        const closeCall = document.getElementById('close-call');
+        const closeRating = document.getElementById('close-rating');
+        const backBtn = document.getElementById('back-btn');
+        const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+        const cancelReason = document.getElementById('cancel-reason');
+        const otherReasonGroup = document.getElementById('other-reason-group');
+        const otherReason = document.getElementById('other-reason');
+        const cancelSuccess = document.getElementById('cancel-success');
+        const submitSupport = document.getElementById('submit-support');
+        const supportSuccess = document.getElementById('support-success');
+        const supportError = document.getElementById('support-error');
+        const issueType = document.getElementById('issue-type');
+        const issueDescription = document.getElementById('issue-description');
+        const contactMethod = document.getElementById('contact-method');
+        const endCallBtn = document.getElementById('end-call');
+        const callStatus = document.getElementById('call-status');
+        const ratingBtns = document.querySelectorAll('.rating-btn');
+        const submitRating = document.getElementById('submit-rating');
+        const ratingSuccess = document.getElementById('rating-success');
+        const feedbackTextarea = document.getElementById('feedback');
+        
+        // Order state
+        let currentStep = 3;
+        let orderStatus = 'active'; // active, cancelled, delivered
+        let selectedRating = 0;
+        
+        // Initialize page
+        updateProgress(currentStep);
+        
+        // Update progress function
+        function updateProgress(step) {
+            // Update progress bar width
+            const progressPercentage = (step - 1) * 25;
+            document.getElementById('progress-bar').style.width = progressPercentage + '%';
+            
+            // Update steps styling
+            for (let i = 1; i <= 5; i++) {
+                const stepElement = document.getElementById('step' + i);
+                if (i < step) {
+                    stepElement.className = 'track-step step-completed';
+                    if (stepElement.querySelector('.step-icon').classList.contains('pulse')) {
+                        stepElement.querySelector('.step-icon').classList.remove('pulse');
+                    }
+                    stepElement.querySelector('.step-icon').innerHTML = '✓';
+                } else if (i === step) {
+                    stepElement.className = 'track-step step-active';
+                    const icon = stepElement.querySelector('.step-icon');
+                    if (!icon.classList.contains('pulse')) {
+                        icon.classList.add('pulse');
+                    }
+                    
+                    // Set appropriate icon for current step
+                    if (i === 3) icon.innerHTML = '🍳';
+                    if (i === 4) icon.innerHTML = '🚶';
+                    if (i === 5) icon.innerHTML = '🎉';
+                } else {
+                    stepElement.className = 'track-step';
+                }
+            }
+            
+            // Update cancel button state based on order progress
+            if (step >= 4) {
+                cancelBtn.classList.remove('btn-outline');
+                cancelBtn.classList.add('btn-disabled');
+            } else {
+                cancelBtn.classList.remove('btn-disabled');
+                cancelBtn.classList.add('btn-outline');
+            }
+            
+            // Show delivery person when on step 4 (on the way)
+            if (step >= 4) {
+                document.getElementById('delivery-person').style.display = 'flex';
+            } else {
+                document.getElementById('delivery-person').style.display = 'none';
+            }
+            
+            // Update ETA message when delivered
+            if (step === 5) {
+                document.querySelector('.eta').innerHTML = 'Order Delivered!';
+                orderStatus = 'delivered';
+                
+                // Show rating modal after 2 seconds
+                setTimeout(() => {
+                    openRatingModal();
+                }, 2000);
+            }
+        }
+        
+        // Modal Functions
+        function openModal(modal) {
+            modal.style.display = 'flex';
+        }
+        
+        function closeModal(modal) {
+            modal.style.display = 'none';
+            
+            // Reset forms when closing modals
+            if (modal === cancelModal) {
+                cancelReason.value = '';
+                otherReason.value = '';
+                otherReasonGroup.style.display = 'none';
+                cancelSuccess.style.display = 'none';
+            } else if (modal === supportModal) {
+                issueType.value = '';
+                issueDescription.value = '';
+                contactMethod.value = 'phone';
+                supportSuccess.style.display = 'none';
+                supportError.style.display = 'none';
+            } else if (modal === ratingModal) {
+                selectedRating = 0;
+                ratingBtns.forEach(btn => btn.classList.remove('selected'));
+                feedbackTextarea.value = '';
+                ratingSuccess.style.display = 'none';
+            }
+        }
+        
+        // Cancel Order Functions
+        function openCancelModal() {
+            if (orderStatus === 'cancelled') {
+                alert('This order has already been cancelled.');
+                return;
+            }
+            
+            if (orderStatus === 'delivered') {
+                alert('This order has already been delivered and cannot be cancelled.');
+                return;
+            }
+            
+            if (currentStep >= 4) {
+                alert('Sorry, this order cannot be cancelled as it is already on the way.');
+                return;
+            }
+            
+            openModal(cancelModal);
+        }
+        
+        function handleCancelReason() {
+            if (cancelReason.value === 'other') {
+                otherReasonGroup.style.display = 'block';
+            } else {
+                otherReasonGroup.style.display = 'none';
+            }
+        }
+        
+        function confirmCancellation() {
+            if (!cancelReason.value) {
+                alert('Please select a reason for cancellation.');
+                return;
+            }
+            
+            if (cancelReason.value === 'other' && !otherReason.value.trim()) {
+                alert('Please provide details for your cancellation

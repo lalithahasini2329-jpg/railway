@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exclusive Promotions - Railway Food Express</title>
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #0d47a1;
+            --primary-light: #bbdefb;
+            --accent-color: #ff6d00;
+            --accent-light: #ffab40;
+            --secondary-color: #f5f5f5;
+            --text-color: #333333;
+            --success-color: #4CAF50;
+            --error-color: #f44336;
+            --light-gray: #f9f9f9;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f8ff;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            border-radius: 10px 10px 0 0;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 24px;
+        }
+        
+        nav {
+            background-color: var(--primary-dark);
+            padding: 10px 0;
+            margin-top: -20px;
+            margin-bottom: 20px;
+        }
+        
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin: 0 15px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        nav ul li a:hover {
+            color: var(--accent-light);
+        }
+        
+        .banner {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+            border-radius: 10px;
+            padding: 40px;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .banner::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('/api/placeholder/1200/400');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.1;
+            z-index: 0;
+        }
+        
+        .banner-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .banner p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: var(--accent-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            border: 2px solid white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--primary-dark);
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--accent-color);
+        }
+        
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .promo-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .promo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .promo-img {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .promo-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .promo-card:hover .promo-img img {
+            transform: scale(1.1);
+        }
+        
+        .discount-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            z-index: 1;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .limited-tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: var(--error-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1;
+        }
+        
+        .promo-content {
+            padding: 20px;
+        }
+        
+        .promo-title {
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+        
+        .promo-desc {
+            margin-bottom: 15px;
+            color: #666;
+        }
+        
+        .promo-code {
+            background-color: var(--light-gray);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            letter-spacing: 1px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 1px dashed #ccc;
+            position: relative;
+        }
+        
+        .copy-button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .promo-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .promo-expiry {
+            font-size: 0.9rem;
+            color: #777;
+        }
+        
+        .promo-button {
+            font-size: 0.9rem;
+            padding: 8px 15px;
+        }
+        
+        .feature-section {
+            background-color: var(--primary-light);
+            padding: 50px 0;
+            margin: 50px 0;
+            border-radius: 10px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .feature-icon {
+            background-color: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--primary-color);
+            font-size: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timer-container {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 40px 0;
+        }
+        
+        .timer-title {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .countdown-item {
+            background-color: white;
+            color: var(--primary-dark);
+            border-radius: 5px;
+            padding: 15px;
+            min-width: 80px;
+        }
+        
+        .countdown-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .countdown-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #777;
+        }
+        
+        .newsletter {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 50px;
+            text-align: center;
+        }
+        
+        .newsletter-form {
+            display: flex;
+            max-width: 500px;
+            margin: 20px auto 0;
+        }
+        
+        .newsletter-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-right: none;
+            border-radius: 4px 0 0 4px;
+            font-size: 16px;
+        }
+        
+        .newsletter-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .newsletter-btn {
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        
+        .newsletter-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        footer {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 40px 0 20px;
+            border-radius: 10px 10px 0 0;
+            margin-top: 50px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-column h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background-color: var(--accent-color);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column ul li a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-column ul li a:hover {
+            color: white;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .social-links a {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            background-color: var(--accent-color);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .success-message {
+            display: none;
+            color: var(--success-color);
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .promo-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .countdown {
+                flex-wrap: wrap;
+            }
+            
+            .countdown-item {
+                min-width: 70px;
+            }
+            
+            .banner h1 {
+                font-size: 2rem;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+            }
+            
+            nav ul li {
+                margin: 5px 10px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-train"></i>
+                <h1>Railway Food Express</h1>
+            </div>
+        </header>
+        
+        <nav>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Menu</a></li>
+                <li><a href="#">Promotions</a></li>
+                <li><a href="#">My Orders</a></li>
+                <li><a href="#">Support</a></li>
+            </ul>
+        </nav>
+        
+        <div class="banner">
+            <div class="banner-content">
+                <h1>Exclusive Train Dining Offers</h1>
+                <p>Enjoy special discounts and premium offers exclusively for our loyal customers. Order delicious meals right to your seat and save big with our limited-time promotions.</p>
+                <a href="#promos" class="btn">View Offers</a>
+                <a href="#" class="btn btn-secondary">How It Works</a>
+            </div>
+        </div>
+        
+        <section id="promos">
+            <h2 class="section-title">Current Promotions</h2>
+            
+            <div class="promo-grid">
+                <div class="promo-card">
+                    <div class="promo-img">
+                        <img src="/api/placeholder/400/200" alt="Family Meal Deal">
+                        <div class="discount-badge">30% OFF</div>
+                        <div class="limited-tag">LIMITED TIME</div>
+                    </div>
+                    <div class="promo-content">
+                        <h3 class="promo-title">Family Meal Package</h3>
+                        <p class="promo-desc">Order a family meal package for 4 and save 30%. Includes main courses, sides, desserts, and beverages.</p>
+                        <div class="promo-code">
+                            FAMILY30
+                            <button class="copy-button" onclick="copyPromoCode('FAMILY30')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="promo-footer">
+                            <span class="promo-expiry">Expires: Mar 15, 2025</span>
+                            <a href="#" class="btn promo-button">Order Now</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="promo-card">
+                    <div class="promo-img">
+                        <img src="/api/placeholder/400/200" alt="First Order Special">
+                        <div class="discount-badge">₹100 OFF</div>
+                    </div>
+                    <div class="promo-content">
+                        <h3 class="promo-title">First Order Special</h3>
+                        <p class="promo-desc">New to Railway Food Express? Get ₹100 off on your first order above ₹300. Valid for all routes.</p>
+                        <div class="promo-code">
+                            WELCOME100
+                            <button class="copy-button" onclick="copyPromoCode('WELCOME100')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="promo-footer">
+                            <span class="promo-expiry">No expiration</span>
+                            <a href="#" class="btn promo-button">Order Now</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="promo-card">
+                    <div class="promo-img">
+                        <img src="/api/placeholder/400/200" alt="Premium Thali">
+                        <div class="discount-badge">20% OFF</div>
+                    </div>
+                    <div class="promo-content">
+                        <h3 class="promo-title">Premium Thali Offer</h3>
+                        <p class="promo-desc">Enjoy our signature Maharaja Thali or Executive Thali with 20% discount on all Rajdhani and Shatabdi routes.</p>
+                        <div class="promo-code">
+                            THALI20
+                            <button class="copy-button" onclick="copyPromoCode('THALI20')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="promo-footer">
+                            <span class="promo-expiry">Expires: Apr 30, 2025</span>
+                            <a href="#" class="btn promo-button">Order Now</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="promo-card">
+                    <div class="promo-img">
+                        <img src="/api/placeholder/400/200" alt="Breakfast Combo">
+                        <div class="discount-badge">Buy 1 Get 1</div>
+                        <div class="limited-tag">WEEKEND ONLY</div>
+                    </div>
+                    <div class="promo-content">
+                        <h3 class="promo-title">Breakfast Combo</h3>
+                        <p class="promo-desc">Order any breakfast combo and get another one free! Available only on weekends between 6 AM - 10 AM.</p>
+                        <div class="promo-code">
+                            BOGO2025
+                            <button class="copy-button" onclick="copyPromoCode('BOGO2025')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="promo-footer">
+                            <span class="promo-expiry">Weekends Only</span>
+                            <a href="#" class="btn promo-button">Order Now</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="promo-card">
+                    <div class="promo-img">
+                        <img src="/api/placeholder/400/200" alt="Healthy Options">
+                        <div class="discount-badge">15% OFF</div>
+                    </div>
+                    <div class="promo-content">
+                        <h3 class="promo-title">Healthy Choices Menu</h3>
+                        <p class="promo-desc">Get 15% off on all items from our special Health & Wellness menu featuring salads, soups, and low-calorie options.</p>
+                        <div class="promo-code">
+                            HEALTH15
+                            <button class="copy-button" onclick="copyPromoCode('HEALTH15')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="promo-footer">
+                            <span class="promo-expiry">Expires: May 31, 2025</span>
+                            <a href="#" class="btn promo-button">Order Now</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="promo-card">
+                    <div class="promo-img">
+                        <img src="/api/placeholder/400/200" alt="Group Discount">
+                        <div class="discount-badge">25% OFF</div>
+                    </div>
+                    <div class="promo-content">
+                        <h3 class="promo-title">Group Travel Discount</h3>
+                        <p class="promo-desc">Traveling with friends or family? Order 5 or more meals together and get 25% off your total bill.</p>
+                        <div class="promo-code">
+                            GROUP25
+                            <button class="copy-button" onclick="copyPromoCode('GROUP25')">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div class="promo-footer">
+                            <span class="promo-expiry">No expiration</span>
+                            <a href="#" class="btn promo-button">Order Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <div class="timer-container">
+            <h3 class="timer-title">Limited Time Flash Sale Ending Soon!</h3>
+            <div class="countdown">
+                <div class="countdown-item">
+                    <div class="countdown-number" id="days">02</div>
+                    <div class="countdown-label">Days</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-number" id="hours">18</div>
+                    <div class="countdown-label">Hours</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-number" id="minutes">45</div>
+                    <div class="countdown-label">Minutes</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-number" id="seconds">33</div>
+                    <div class="countdown-label">Seconds</div>
+                </div>
+            </div>
+            <p>Use code <strong>FLASH50</strong> for an extra 10% off on any order!</p>
+            <a href="#" class="btn">Shop Now</a>
+        </div>
+        
+        <section class="feature-section">
+            <div class="container">
+                <h2 class="section-title">Why Choose Railway Food Express</h2>
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <h3>Fresh & Hygienic</h3>
+                        <p>All meals prepared in FSSAI certified kitchens with strict hygiene protocols.</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <i class="fas fa-shipping-fast"></i>
+                        </div>
+                        <h3>On-Time Delivery</h3>
+                        <p>Food delivered directly to your seat at your selected station or timing.</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h3>Easy Ordering</h3>
+                        <p>Simple mobile app and web interface for hassle-free ordering.</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                        <h3>Best Value</h3>
+                        <p>Premium quality meals at affordable prices with exclusive offers.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <div class="newsletter">
+            <h2>Get Exclusive Offers</h2>
+            <p>Subscribe to our newsletter and receive special promotions, discount codes, and updates about new menu items.</p>
+            <div class="newsletter-form">
+                <input type="email" class="newsletter-input" placeholder="Your email address">
+                <button class="newsletter-btn" onclick="subscribeNewsletter()">Subscribe</button>
+            </div>
+            <div class="success-message" id="newsletterSuccess">Thank you for subscribing! Check your email for a special welcome offer.</div>
+        </div>
+        
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-column">
+                        <h3>Company</h3>
+                        <ul>
+                            <li><a href="#">About Us</a></li>
+                            <li><a href="#">Our Kitchens</a></li>
+                            <li><a href="#">Careers</a></li>
+                            <li><a href="#">Partners</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Help</h3>
+                        <ul>
+                            <li><a href="#">FAQs</a></li>
+                            <li><a href="#">Contact Us</a></li>
+                            <li><a href="#">Refund Policy</a></li>
+                            <li><a href="#">Terms of Service</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Services</h3>
+                        <ul>
+                            <li><a href="#">Train Food Delivery</a></li>
+                            <li><a href="#">Station Pickup</a></li>
+                            <li><a href="#">Group Bookings</a></li>
+                            <li><a href="#">Corporate Orders</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Connect With Us</h3>
+                        <p>Follow us on social media for updates, offers and more!</p>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="copyright">
+                    <p>&copy; 2025 Railway Food Express. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Promo Code Copied!</h2>
+            <p>The promotion code has been copied to

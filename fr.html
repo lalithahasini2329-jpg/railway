@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback & Rewards - Train Food Ordering System</title>
+    <style>
+        :root {
+            --primary-blue: #1a56db;
+            --secondary-blue: #3b82f6;
+            --light-blue: #e0f2fe;
+            --dark-blue: #0f3a8f;
+            --accent-blue: #60a5fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: var(--dark-blue);
+        }
+
+        .main-content {
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 2px solid var(--light-blue);
+            padding-bottom: 10px;
+        }
+
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .rating-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 5px;
+        }
+
+        .star {
+            color: #d1d5db;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .star.filled {
+            color: #fbbf24;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--dark-blue);
+        }
+
+        .rewards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .reward-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .reward-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .reward-img {
+            width: 100%;
+            height: 160px;
+            background-color: var(--light-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 20px;
+        }
+
+        .reward-content {
+            padding: 15px;
+        }
+
+        .reward-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark-blue);
+        }
+
+        .reward-points {
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+
+        .reward-desc {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+
+        .points-container {
+            background-color: var(--light-blue);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .points-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .points-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .points-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .progress-container {
+            flex: 1;
+            max-width: 60%;
+            margin: 0 20px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #d1d5db;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary-blue);
+            width: 65%;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        footer {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .success-message {
+            display: none;
+            background-color: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .rewards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .points-container {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .progress-container {
+                max-width: 100%;
+                margin: 10px 0;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="nav">
+                <div class="logo-container">
+                    <div class="logo">TrainEats</div>
+                </div>
+                <div class="nav-links">
+                    <a href="#">Home</a>
+                    <a href="#">Menu</a>
+                    <a href="#">My Orders</a>
+                    <a href="#" class="active">Rewards</a>
+                    <a href="#">Account</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="section">
+                <div id="successMessage" class="success-message">
+                    Your feedback has been submitted successfully! 50 points have been added to your account.
+                </div>
+                
+                <h2 class="section-title">Your Rewards</h2>
+                <div class="points-container">
+                    <div class="points-info">
+                        <div class="points-title">Your Points</div>
+                        <div class="points-value">650</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="progress-labels">
+                            <span>0</span>
+                            <span>1000</span>
+                        </div>
+                    </div>
+                    <div class="points-info">
+                        <div class="points-title">Next Reward</div>
+                        <div class="points-value">350 points</div>
+                    </div>
+                </div>
+
+                <div class="rewards-container">
+                    <div class="reward-card">
+                        <div class="reward-img">Coffee</div>
+                        <div class="reward-content">
+                            <div class="reward-title">Free Coffee</div>
+                            <div class="reward-points">200 points</div>
+                            <div class="reward-desc">Enjoy a free coffee of your choice with your next meal order.</div>
+                            <button class="btn">Redeem</button>
+                        </div>
+                    </div>
+                    <div class="reward-card">
+                        <div class="reward-img">Dessert</div>
+                        <div class="reward-content">
+                            <div class="reward-title">Free Dessert</div>
+                            <div class="reward-points">350 points</div>
+                            <div class="reward-desc">Claim a complimentary dessert with your next order.</div>
+                            <button class="btn">Redeem</button>
+                        </div>
+                    </div>
+                    <div class="reward-card">
+                        <div class="reward-img">Discount</div>
+                        <div class="reward-content">
+                            <div class="reward-title">25% Off Next Order</div>
+                            <div class="reward-points">500 points</div>
+                            <div class="reward-desc">Get 25% off on your next food order in the train.</div>
+                            <button class="btn">Redeem</button>
+                        </div>
+                    </div>
+                    <div class="reward-card">
+                        <div class="reward-img">Meal</div>
+                        <div class="reward-content">
+                            <div class="reward-title">Free Meal</div>
+                            <div class="reward-points">1000 points</div>
+                            <div class="reward-desc">Enjoy a complete meal of your choice absolutely free.</div>
+                            <button class="btn">Redeem</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Share Your Feedback</h2>
+                <p style="margin-bottom: 20px;">We value your opinion! Submit your feedback and earn 50 reward points.</p>
+                
+                <form class="feedback-form" id="feedbackForm">
+                    <div class="form-group">
+                        <label for="orderNumber">Order Number</label>
+                        <input type="text" id="orderNumber" placeholder="Enter your order number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="journey">Journey Details</label>
+                        <input type="text" id="journey" placeholder="e.g., Delhi to Mumbai">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Food Quality Rating</label>
+                        <div class="star-rating" id="foodRating">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Delivery Service Rating</label>
+                        <div class="star-rating" id="serviceRating">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="comments">Additional Comments</label>
+                        <textarea id="comments" rows="4" placeholder="Tell us more about your experience..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="suggestions">Suggestions for Improvement</label>
+                        <textarea id="suggestions" rows="3" placeholder="How can we improve our service?"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">Submit Feedback & Earn 50 Points</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div>© 2025 TrainEats. All rights reserved.</div>
+                <div class="footer-links">
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Contact Us</a>
+                    <a href="#">FAQ</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Star rating functionality
+        document.querySelectorAll('.star-rating').forEach(ratingGroup => {
+            const stars = ratingGroup.querySelectorAll('.star');
+            
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const value = star.getAttribute('data-value');
+                    
+                    // Reset all stars
+                    stars.forEach(s => s.classList.remove('filled'));
+                    
+                    // Fill stars up to the clicked one
+                    for (let i = 0; i < value; i++) {
+                        stars[i].classList.add('filled');
+                    }
+                });
+                
+                star.addEventListener('mouseover', () => {
+                    const value = star.getAttribute('data-value');
+                    
+                    // Preview hover effect
+                    stars.forEach((s, index) => {
+                        if (index < value) {
+                            s.style.color = '#fbbf24';
+                        } else {
+                            s.style.color = '#d1d5db';
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseout', () => {
+                    // Reset hover effect
+                    stars.forEach(s => {
+                        if (s.classList.contains('filled')) {
+                            s.style.color = '#fbbf24';
+                        } else {
+                            s.style.color = '#d1d5db';
+                        }
+                    });
+                });
+            });
+        });
+        
+        // Form submission
+        const feedbackForm = document.getElementById('feedbackForm');
+        const successMessage = document.getElementById('successMessage');
+        
+        feedbackForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Simple validation
+            const orderNumber = document.getElementById('orderNumber').value;
+            const journey = document.getElementById('journey').value;
+            
+            if (!orderNumber || !journey) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Show success message
+            successMessage.style.display = 'block';
+            
+            // Update points (in a real application, this would be handled by a server)
+            const pointsValue = document.querySelector('.points-value');
+            pointsValue.textContent = '700';
+            
+            // Update progress bar
+            const progressFill = document.querySelector('.progress-fill');
+            progressFill.style.width = '70%';
+            
+            // Reset form
+            feedbackForm.reset();
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('filled');
+                star.style.color = '#d1d5db';
+            });
+            
+            // Scroll to success message
+            successMessage.scrollIntoView({ behavior: 'smooth' });
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 5000);
+        });
+        
+        // Redeem buttons functionality
+        document.querySelectorAll('.reward-card .btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const pointsRequired = parseInt(this.parentElement.querySelector('.reward-points').textContent);
+                const currentPoints = parseInt(document.querySelector('.points-value').textContent);
+                
+                if (currentPoints >= pointsRequired) {
+                    alert('Reward redeemed successfully! Check your account for details.');
+                    
+                    // Update points (in a real application, this would be handled by a server)
+                    const newPoints = currentPoints - pointsRequired;
+                    document.querySelector('.points-value').textContent = newPoints;
+                    
+                    // Update progress bar
+                    const progressFill = document.querySelector('.progress-fill');
+                    progressFill.style.width = (newPoints / 1000 * 100) + '%';
+                } else {
+                    alert('Not enough points to redeem this reward.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

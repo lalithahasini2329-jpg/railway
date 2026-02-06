@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Food Menu Management</title>
+    <style>
+        :root {
+            --primary-color: #2b3b8c;
+            --secondary-color: #ff6b35;
+            --background-color: #f4f7fa;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --light-gray: #eeeeee;
+            --border-color: #dddddd;
+            --success-color: #4CAF50;
+            --danger-color: #f44336;
+            --warning-color: #ff9800;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .login-info {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .login-info img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background-color: #fff;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            background-color: var(--card-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .menu-nav {
+            list-style-type: none;
+        }
+        
+        .menu-nav li {
+            margin-bottom: 10px;
+        }
+        
+        .menu-nav a {
+            display: block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: var(--text-color);
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .menu-nav a:hover, .menu-nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .menu-nav a i {
+            margin-right: 10px;
+        }
+        
+        .content-area {
+            background-color: var(--card-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .page-title {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #223077;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #3d9140;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab.active {
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        /* Table Styles */
+        .menu-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .menu-table th, .menu-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .menu-table th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+        }
+        
+        .menu-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .menu-table .actions {
+            width: 120px;
+            text-align: center;
+        }
+        
+        .menu-table .btn {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .food-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-available {
+            background-color: #e8f5e9;
+            color: var(--success-color);
+        }
+        
+        .status-limited {
+            background-color: #fff8e1;
+            color: var(--warning-color);
+        }
+        
+        .status-unavailable {
+            background-color: #ffebee;
+            color: var(--danger-color);
+        }
+        
+        /* Food type indicator */
+        .food-type {
+            display: flex;
+            align-items: center;
+        }
+        
+        .type-indicator {
+            width: 14px;
+            height: 14px;
+            border: 1px solid;
+            margin-right: 8px;
+            position: relative;
+        }
+        
+        .type-indicator.veg {
+            border-color: green;
+        }
+        
+        .type-indicator.veg::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: green;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            border-radius: 50%;
+        }
+        
+        .type-indicator.non-veg {
+            border-color: red;
+        }
+        
+        .type-indicator.non-veg::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: red;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            border-radius: 50%;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            width: 90%;
+            max-width: 600px;
+            margin: 80px auto;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+        
+        .modal-close {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            background-color: white;
+        }
+        
+        .form-radio-group {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-radio {
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-radio input {
+            margin-right: 8px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            text-align: right;
+            border-top: 1px solid var(--border-color);
+            background-color: #f5f5f5;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            background-color: #f5f5f5;
+            border-left: 5px solid;
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            border-left-color: var(--success-color);
+            color: #2e7d32;
+        }
+        
+        .alert-danger {
+            background-color: #ffebee;
+            border-left-color: var(--danger-color);
+            color: #c62828;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                margin-bottom: 20px;
+            }
+            
+            .menu-nav {
+                display: flex;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+            
+            .menu-nav li {
+                margin-right: 10px;
+                margin-bottom: 0;
+            }
+            
+            .menu-table th, .menu-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Train Food Menu Management</h1>
+            <div class="login-info">
+                <div>
+                    <strong>Admin User</strong>
+                    <div>Last login: Feb 28, 2025, 10:45 AM</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <aside class="sidebar">
+                <ul class="menu-nav">
+                    <li><a href="menu.html" class="active">Menu Management</a></li>
+                    <li><a href="oder.html">Orders</a></li>
+                    <li><a href="train route.html">Train Routes</a></li>
+                    <li><a href="analytics.html">Analytics</a></li>
+                    <li><a href="staff.html">Staff Management</a></li>
+                    <li><a href="sett.html">Settings</a></li>
+                </ul>
+            </aside>
+            
+            <main class="content-area">
+                <div id="alerts-container"></div>
+                
+                <div class="page-title">
+                    <h2>Menu Management</h2>
+                    <button id="addItemBtn" class="btn btn-primary">+ Add New Item</button>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" data-category="all">All Items</div>
+                    <div class="tab" data-category="breakfast">Breakfast</div>
+                    <div class="tab" data-category="lunch">Lunch</div>
+                    <div class="tab" data-category="snacks">Snacks</div>
+                    <div class="tab" data-category="dinner">Dinner</div>
+                    <div class="tab" data-category="beverages">Beverages</div>
+                </div>
+                
+                <table class="menu-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Price (₹)</th>
+                            <th>Prep Time</th>
+                            <th>Status</th>
+                            <th class="actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="menuItemsTable">
+                        <!-- Table rows will be loaded dynamically -->
+                    </tbody>
+                </table>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Item Modal -->
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Menu Item</h2>
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="menuItemForm">
+                    <input type="hidden" id="itemId">
+                    
+                    <div class="form-group">
+                        <label for="itemName">Item Name</label>
+                        <input type="text" id="itemName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemCategory">Category</label>
+                        <select id="itemCategory" class="form-select" required>
+                            <option value="">Select Category</option>
+                            <option value="breakfast">Breakfast</option>
+                            <option value="lunch">Lunch</option>
+                            <option value="snacks">Snacks</option>
+                            <option value="dinner">Dinner</option>
+                            <option value="beverages">Beverages</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Food Type</label>
+                        <div class="form-radio-group">
+                            <div class="form-radio">
+                                <input type="radio" id="typeVeg" name="foodType" value="veg" checked>
+                                <label for="typeVeg">Vegetarian</label>
+                            </div>
+                            <div class="form-radio">
+                                <input type="radio" id="typeNonVeg" name="foodType" value="non-veg">
+                                <label for="typeNonVeg">Non-Vegetarian</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemPrice">Price (₹)</label>
+                        <input type="number" id="itemPrice" class="form-control" min="0" step="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prepTime">Preparation Time (minutes)</label>
+                        <input type="number" id="prepTime" class="form-control" min="0" step="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemStatus">Status</label>
+                        <select id="itemStatus" class="form-select" required>
+                            <option value="available">Available</option>
+                            <option value="limited">Limited Stock</option>
+                            <option value="unavailable">Unavailable</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="itemDescription">Description (Optional)</label>
+                        <textarea id="itemDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="cancelBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveItemBtn">Save Item</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sample menu data
+            let menuItems = [
+                { id: 'B1', name: 'Vegetable Sandwich', category: 'breakfast', type: 'veg', price: 80, prepTime: 10, status: 'available', description: 'Fresh vegetables in between slices of bread.' },
+                { id: 'B2', name: 'Egg Sandwich', category: 'breakfast', type: 'non-veg', price: 90, prepTime: 10, status: 'available', description: 'Scrambled eggs with veggies in between bread slices.' },
+                { id: 'B3', name: 'Poha', category: 'breakfast', type: 'veg', price: 60, prepTime: 15, status: 'available', description: 'Flattened rice with onions, peanuts and spices.' },
+                { id: 'B4', name: 'Tea', category: 'breakfast', type: 'veg', price: 20, prepTime: 5, status: 'available', description: 'Hot tea with milk and sugar.' },
+                { id: 'L1', name: 'Veg Thali', category: 'lunch', type: 'veg', price: 120, prepTime: 20, status: 'available', description: 'Rice, roti, dal, sabzi and salad.' },
+                { id: 'L2', name: 'Non-Veg Thali', category: 'lunch', type: 'non-veg', price: 150, prepTime: 20, status: 'available', description: 'Rice, roti, dal, non-veg sabzi and salad.' },
+                { id: 'S1', name: 'Samosa', category: 'snacks', type: 'veg', price: 30, prepTime: 5, status: 'limited', description: 'Fried pastry with savory filling.' },
+                { id: 'S2', name: 'Vada Pav', category: 'snacks', type: 'veg', price: 40, prepTime: 5, status: 'available', description: 'Spicy potato fritter in a bun.' },
+                { id: 'D1', name: 'Paneer Butter Masala', category: 'dinner', type: 'veg', price: 160, prepTime: 20, status: 'unavailable', description: 'Cottage cheese cooked in a rich tomato and butter gravy.' },
+                { id: 'BV1', name: 'Water Bottle', category: 'beverages', type: 'veg', price: 20, prepTime: 0, status: 'available', description: '1 liter packaged drinking water.' }
+            ];
+            
+            // DOM elements
+            const menuItemsTable = document.getElementById('menuItemsTable');
+            const tabButtons = document.querySelectorAll('.tab');
+            const addItemBtn = document.getElementById('addItemBtn');
+            const itemModal = document.getElementById('itemModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalClose = document.querySelector('.modal-close');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const saveItemBtn = document.getElementById('saveItemBtn');
+            const menuItemForm = document.getElementById('menuItemForm');
+            const alertsContainer = document.getElementById('alerts-container');
+            
+            // Current filter
+            let currentCategory = 'all';
+            
+            // Load menu items
+            function loadMenuItems() {
+                menuItemsTable.innerHTML = '';
+                
+                const filteredItems = currentCategory === 'all' 
+                    ? menuItems 
+                    : menuItems.filter(item => item.category === currentCategory);
+                    
+                if (filteredItems.length === 0) {
+                    menuItemsTable.innerHTML = `
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 20px;">
+                                No menu items found in this category. 
+                                <button id="quickAddBtn" class="btn btn-primary">Add Item</button>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    document.getElementById('quickAddBtn').addEventListener('click', function() {
+                        openAddItemModal();
+                    });
+                    
+                    return;
+                }
+                
+                filteredItems.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.dataset.id = item.id;
+                    
+                    const statusClass = 
+                        item.status === 'available' ? 'status-available' : 
+                        item.status === 'limited' ? 'status-limited' : 
+                        'status-unavailable';
+                    
+                    row.innerHTML = `
+                        <td>${item.name}</td>
+                        <td>${capitalizeFirstLetter(item.category)}</td>
+                        <td>
+                            <div class="food-type">
+                                <span class="type-indicator ${item.type}"></span>
+                                ${item.type === 'veg' ? 'Veg' : 'Non-Veg'}
+                            </div>
+                        </td>
+                        <td>₹${item.price}</td>
+                        <td>${item.prepTime} mins</td>
+                        <td><span class="food-status ${statusClass}">${capitalizeFirstLetter(item.status)}</span></td>
+                        <td class="actions">
+                            <button class="btn btn-primary edit-btn" data-id="${item.id}">Edit</button>
+                            <button class="btn btn-danger delete-btn" data-id="${item.id}">Delete</button>
+                        </td>
+                    `;
+                    
+                    menuItemsTable.appendChild(row);
+                });
+                
+                // Add event listeners to edit and delete buttons
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const itemId = this.getAttribute('data-id');
+                        openEditItemModal(itemId);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const itemId = this.getAttribute('data-id');
+                        confirmDeleteItem(itemId);
+                    });
+                });
+            }
+            
+            // Filter menu items by category
+            tabButtons.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabButtons.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    currentCategory = this.getAttribute('data-category');
+                    loadMenuItems();
+                });
+            });
+            
+            // Open modal to add new item
+            function openAddItemModal() {
+                resetForm();
+                modalTitle.textContent = 'Add New Menu Item';
+                document.getElementById('itemId').value = generateNewId();
+                
+                // Set default category if filtered
+                if (currentCategory !== 'all') {
+                    document.getElementById('itemCategory').value = currentCategory;
+                }
+                
+                itemModal.style.display = 'block';
+            }
+            
+            // Open modal to edit existing item
+            function openEditItemModal(itemId) {
+                const item = menuItems.find(i => i.id === itemId);
+                if (!item) return;
+                
+                resetForm();
+                modalTitle.textContent = 'Edit Menu Item';
+                
+                // Fill form with item data
+                document.getElementById('itemId').value = item.id;
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemCategory').value = item.category;
+                document.getElementById('itemPrice').value = item.price;
+                document.getElementById('prepTime').value = item.prepTime;
+                document.getElementById('itemStatus').value = item.status;
+                document.getElementById('itemDescription').value = item.description || '';
+                
+                // Set food type radio button
+                if (item.type === 'veg') {
+                    document.getElementById('typeVeg').checked = true;
+                } else {
+                    document.getElementById('typeNonVeg').checked = true;
+                }
+                
+                itemModal.style.display = 'block';
+            }
+            
+            // Reset form
+            function resetForm() {
+                menuItemForm.reset();
+                document.getElementById('itemId').value = '';
+            }
+            
+            // Save menu item
+            function saveMenuItem() {
+                const itemId = document.getElementById('itemId').value;
+                const itemName = document.getElementById('itemName').value.trim();
+                const itemCategory = document.getElementById('itemCategory').value;
+                const foodType = document.querySelector('input[name="foodType"]:checked').value;
+                const itemPrice = parseInt(document.getElementById('itemPrice').value);
+                const prepTime = parseInt(document.getElementById('prepTime').value);
+                const itemStatus = document.getElementById('itemStatus').value;
+                const itemDescription = document.getElementById('itemDescription').value.trim();
+                
+                // Validation
+                if (!itemName || !itemCategory || isNaN(itemPrice) || isNaN(prepTime)) {
+                    showAlert('Please fill all required fields correctly.', 'danger');
+                    return;
+                }
+                
+                // Create item object
+                const updatedItem = {
+                    id: itemId,
+                    name: itemName,
+                    category: itemCategory,
+                    type: foodType,
+                    price: itemPrice,
+                    prepTime: prepTime,
+                    status: itemStatus,
+                    description: itemDescription
+                };
+                
+                // Check if adding new item or updating existing
+                const existingItemIndex = menuItems.findIndex(i => i.id === itemId);
+                
+                if (existingItemIndex >= 0) {
+                    // Update existing item
+                    menuItems[existingItemIndex] = updatedItem;
+                    showAlert(`"${itemName}" has been updated successfully.`, 'success');
+                } else {
+                    // Add new item
+                    menuItems.push(updatedItem);
+                    showAlert(`"${itemName}" has been added successfully.`, 'success');
+                }
+                
+                // Close modal and refresh table
+                itemModal.style.display = 'none';
+                loadMenuItems();
+            }
+            
+            // Delete menu item
+            function confirmDeleteItem(itemId) {
+                const item = menuItems.find(i => i.id === itemId);
+                if (!item) return;
+                
+                if (confirm(`Are you sure you want to delete "${item.name}"?`)) {
+                    menuItems = menuItems.filter(i => i.id !== itemId);
+                    showAlert(`"${item.name}" has been deleted successfully.`, 'success');
+                    loadMenuItems();
+                }
+            }
+            
+            // Show alert message
+            function showAlert(message, type) {
+                const alert = document.createElement('div');
+                alert.className = `alert alert-${type}`;
+                alert.textContent = message;
+                
+                alertsContainer.appendChild(alert);
+                
+                // Auto dismiss after 5 seconds
+                setTimeout(() => {
+                    alert.remove();
+                }, 5000);
+            }
+            
+            // Generate new ID for menu item
+            function generateNewId() {
+                const categories = {
+                    'breakfast': 'B',
+                    'lunch': 'L',
+                    'snacks': 'S',
+                    'dinner': 'D',
+                    'beverages': 'BV'
+                };
+                
+                const category = document.getElementById('itemCategory').value;
+                const prefix = categories[category] || 'I';
+                
+                // Find highest number for this prefix
+                const itemsWithPrefix = menuItems.filter(i => i.id.startsWith(prefix));
+                let maxNum = 0;
+                
+                itemsWithPrefix.forEach(item => {
+                    const numPart = parseInt(item.id.substring(prefix.length));
+                    if (!isNaN(numPart) && numPart > maxNum) {
+                        maxNum = numPart;
+                    }
+                });
+                
+                return `${prefix}${maxNum + 1}`;
+            }
+            
+            // Helper function to capitalize first letter
+            function capitalizeFirstLetter(string) {
+                return string.charAt(0).toUpperCase() + string.slice(1);
+            }
+            
+            // Event listeners
+            addItemBtn.addEventListener('click', openAddItemModal);
+            
+            modalClose.addEventListener('click', function() {
+                itemModal.style.display = 'none';
+            });
+            
+            cancelBtn.addEventListener('click', function() {
+                itemModal.style.display = 'none';
+            });
+            
+            saveItemBtn.addEventListener('click', saveMenuItem);
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === itemModal) {
+                    itemModal.style.display = 'none';
+                }
+            });
+            
+            // Update ID when category changes
+            document.getElementById('itemCategory').addEventListener('change', function() {
+                if (!document.getElementById('itemId').value || document.getElementById('modalTitle').textContent === 'Add New Menu Item') {
+                    document.getElementById('itemId').value = generateNewId();
+                }
+            });
+            
+            // Initialize table
+            loadMenuItems();
+        });
+    </script>
+</body>
+</html>

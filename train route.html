@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Route Information</title>
+    <style>
+        :root {
+            --primary: #1a4b8c;
+            --secondary: #3373c4;
+            --light: #e6f0ff;
+            --accent: #0056b3;
+            --text: #333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f8ff;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .search-container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .input-field {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--primary);
+        }
+        
+        .route-info {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+        
+        .train-header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .train-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 1.5rem;
+            background-color: var(--light);
+        }
+        
+        .detail-card {
+            flex: 1;
+            min-width: 150px;
+            background-color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .detail-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+        
+        .detail-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .route-stations {
+            padding: 1.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background-color: var(--secondary);
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .station-name {
+            font-weight: 600;
+        }
+        
+        .station-stop {
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .error {
+            background-color: #ffebee;
+            color: #d32f2f;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--secondary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .detail-card {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Train Route Information</h1>
+            <p>Get detailed information about train routes and stations</p>
+        </header>
+        
+        <div class="search-container">
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="trainNumber">Train Number</label>
+                    <input type="text" id="trainNumber" placeholder="Enter train number">
+                </div>
+                <div class="input-field">
+                    <label for="trainName">Train Name (Optional)</label>
+                    <input type="text" id="trainName" placeholder="Enter train name">
+                </div>
+            </div>
+            <button id="searchBtn">Search Train</button>
+            <div class="error" id="errorMessage"></div>
+            <div class="loader" id="loader"></div>
+        </div>
+        
+        <div class="route-info" id="routeInfo">
+            <div class="train-header">
+                <div>
+                    <h2 id="displayTrainNumber"></h2>
+                    <h3 id="displayTrainName"></h3>
+                </div>
+                <div>
+                    <span id="trainType"></span>
+                </div>
+            </div>
+            
+            <div class="train-details">
+                <div class="detail-card">
+                    <div class="detail-label">Source</div>
+                    <div class="detail-value" id="source"></div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Destination</div>
+                    <div class="detail-value" id="destination"></div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Duration</div>
+                    <div class="detail-value" id="duration"></div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">Distance</div>
+                    <div class="detail-value" id="distance"></div>
+                </div>
+            </div>
+            
+            <div class="route-stations">
+                <h3>Route & Timetable</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Station</th>
+                            <th>Arrival</th>
+                            <th>Departure</th>
+                            <th>Stop Time</th>
+                            <th>Day</th>
+                            <th>Distance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stationsList">
+                        <!-- Stations will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample train data - in a real app, this would come from an API
+        const trainsDatabase = [
+            {
+                number: "12301",
+                name: "Howrah Rajdhani Express",
+                type: "Rajdhani Express",
+                source: "New Delhi",
+                destination: "Howrah",
+                duration: "17h 15m",
+                distance: "1,451 km",
+                stations: [
+                    { name: "New Delhi", arrival: "Start", departure: "16:55", stopTime: "-", day: 1, distance: "0 km" },
+                    { name: "Kanpur Central", arrival: "21:40", departure: "21:50", stopTime: "10m", day: 1, distance: "440 km" },
+                    { name: "Allahabad Junction", arrival: "23:30", departure: "23:40", stopTime: "10m", day: 1, distance: "633 km" },
+                    { name: "Gaya Junction", arrival: "04:02", departure: "04:05", stopTime: "3m", day: 2, distance: "999 km" },
+                    { name: "Dhanbad Junction", arrival: "06:36", departure: "06:38", stopTime: "2m", day: 2, distance: "1,193 km" },
+                    { name: "Asansol Junction", arrival: "07:36", departure: "07:39", stopTime: "3m", day: 2, distance: "1,288 km" },
+                    { name: "Durgapur", arrival: "08:05", departure: "08:07", stopTime: "2m", day: 2, distance: "1,320 km" },
+                    { name: "Howrah Junction", arrival: "10:10", departure: "End", stopTime: "-", day: 2, distance: "1,451 km" }
+                ]
+            },
+            {
+                number: "12951",
+                name: "Mumbai Rajdhani",
+                type: "Rajdhani Express",
+                source: "New Delhi",
+                destination: "Mumbai Central",
+                duration: "15h 50m",
+                distance: "1,385 km",
+                stations: [
+                    { name: "New Delhi", arrival: "Start", departure: "16:25", stopTime: "-", day: 1, distance: "0 km" },
+                    { name: "Kota Junction", arrival: "22:43", departure: "22:48", stopTime: "5m", day: 1, distance: "458 km" },
+                    { name: "Ratlam Junction", arrival: "01:55", departure: "02:00", stopTime: "5m", day: 2, distance: "730 km" },
+                    { name: "Vadodara Junction", arrival: "04:55", departure: "05:00", stopTime: "5m", day: 2, distance: "1,045 km" },
+                    { name: "Surat", arrival: "06:15", departure: "06:20", stopTime: "5m", day: 2, distance: "1,181 km" },
+                    { name: "Borivali", arrival: "08:05", departure: "08:07", stopTime: "2m", day: 2, distance: "1,360 km" },
+                    { name: "Mumbai Central", arrival: "08:15", departure: "End", stopTime: "-", day: 2, distance: "1,385 km" }
+                ]
+            },
+            {
+                number: "12309",
+                name: "Rajendra Nagar Rajdhani",
+                type: "Rajdhani Express",
+                source: "New Delhi",
+                destination: "Rajendra Nagar",
+                duration: "11h 30m",
+                distance: "1,001 km",
+                stations: [
+                    { name: "New Delhi", arrival: "Start", departure: "19:40", stopTime: "-", day: 1, distance: "0 km" },
+                    { name: "Kanpur Central", arrival: "00:25", departure: "00:35", stopTime: "10m", day: 2, distance: "440 km" },
+                    { name: "Prayagraj Junction", arrival: "02:45", departure: "02:50", stopTime: "5m", day: 2, distance: "633 km" },
+                    { name: "Mughal Sarai Junction", arrival: "04:25", departure: "04:35", stopTime: "10m", day: 2, distance: "791 km" },
+                    { name: "Patna Junction", arrival: "06:30", departure: "06:40", stopTime: "10m", day: 2, distance: "952 km" },
+                    { name: "Rajendra Nagar", arrival: "07:10", departure: "End", stopTime: "-", day: 2, distance: "1,001 km" }
+                ]
+            }
+        ];
+
+        // Get DOM elements
+        const searchBtn = document.getElementById('searchBtn');
+        const trainNumberInput = document.getElementById('trainNumber');
+        const trainNameInput = document.getElementById('trainName');
+        const errorMessage = document.getElementById('errorMessage');
+        const loader = document.getElementById('loader');
+        const routeInfo = document.getElementById('routeInfo');
+        const stationsList = document.getElementById('stationsList');
+        
+        // Display elements
+        const displayTrainNumber = document.getElementById('displayTrainNumber');
+        const displayTrainName = document.getElementById('displayTrainName');
+        const trainType = document.getElementById('trainType');
+        const source = document.getElementById('source');
+        const destination = document.getElementById('destination');
+        const duration = document.getElementById('duration');
+        const distance = document.getElementById('distance');
+
+        // Add event listener for search button
+        searchBtn.addEventListener('click', searchTrain);
+
+        // Also search when Enter key is pressed
+        trainNumberInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                searchTrain();
+            }
+        });
+        
+        trainNameInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                searchTrain();
+            }
+        });
+
+        function searchTrain() {
+            const trainNumber = trainNumberInput.value.trim();
+            const trainName = trainNameInput.value.trim().toLowerCase();
+            
+            // Reset previous results
+            errorMessage.style.display = 'none';
+            routeInfo.style.display = 'none';
+            
+            // Validate input
+            if (!trainNumber && !trainName) {
+                showError("Please enter a train number or name");
+                return;
+            }
+            
+            // Show loader
+            loader.style.display = 'block';
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                let foundTrain = null;
+                
+                // Search by train number (exact match)
+                if (trainNumber) {
+                    foundTrain = trainsDatabase.find(train => train.number === trainNumber);
+                }
+                
+                // If not found by number and name is provided, search by name (partial match)
+                if (!foundTrain && trainName) {
+                    foundTrain = trainsDatabase.find(train => 
+                        train.name.toLowerCase().includes(trainName)
+                    );
+                }
+                
+                if (foundTrain) {
+                    displayTrainInfo(foundTrain);
+                } else {
+                    showError("Train not found. Please check the train number or name.");
+                }
+                
+                // Hide loader
+                loader.style.display = 'none';
+            }, 1000);
+        }
+
+        function displayTrainInfo(train) {
+            // Set train header information
+            displayTrainNumber.textContent = `${train.number}`;
+            displayTrainName.textContent = train.name;
+            trainType.textContent = train.type;
+            
+            // Set train details
+            source.textContent = train.source;
+            destination.textContent = train.destination;
+            duration.textContent = train.duration;
+            distance.textContent = train.distance;
+            
+            // Clear previous stations
+            stationsList.innerHTML = '';
+            
+            // Add stations to table
+            train.stations.forEach((station, index) => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>
+                        <div class="station-name">${station.name}</div>
+                        <div class="station-stop">${index === 0 ? 'Source Station' : (index === train.stations.length - 1 ? 'Destination' : 'Stop')}</div>
+                    </td>
+                    <td>${station.arrival}</td>
+                    <td>${station.departure}</td>
+                    <td>${station.stopTime}</td>
+                    <td>Day ${station.day}</td>
+                    <td>${station.distance}</td>
+                `;
+                
+                stationsList.appendChild(row);
+            });
+            
+            // Show the route info section
+            routeInfo.style.display = 'block';
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        // Add some sample data for demo
+        trainNumberInput.value = "12301";
+        // Automatically search when page loads for demo purposes
+        setTimeout(searchTrain, 500);
+    </script>
+</body>
+</html>
